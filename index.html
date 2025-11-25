@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Độ Ẩm Đất</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        .add-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 2px solid #667eea;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+            min-width: 100px;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #ffa502;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e69500;
+            transform: translateY(-2px);
+        }
+
+        .data-section {
+            margin-top: 30px;
+        }
+
+        .data-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .error {
+            background: #ffe0e0;
+            border: 2px solid #ff6b6b;
+            color: #cc0000;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #e0ffe0;
+            border: 2px solid #51cf66;
+            color: #00cc00;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table thead {
+            background: #667eea;
+            color: white;
+        }
+
+        .data-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .data-table tbody tr {
+            transition: background-color 0.3s;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-buttons button {
+            padding: 8px 12px;
+            font-size: 0.9em;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .edit-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .edit-row input {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .chart-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 2px solid #667eea;
+        }
+
+        .chart-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .chart-controls button {
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+
+        .chart-controls button.active {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Quản lý Độ Ẩm Đất</h1>
+
+        <div id="message"></div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Tổng số bản ghi</h3>
+                <div class="value" id="totalRecords">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Độ ẩm trung bình</h3>
+                <div class="value" id="avgMoist">0%</div>
+            </div>
+            <div class="stat-card">
+                <h3>Độ ẩm cao nhất</h3>
+                <div class="value" id="maxMoist">0%</div>
+            </div>
+            <div class="stat-card">
+                <h3>Độ ẩm thấp nhất</h3>
+                <div class="value" id="minMoist">0%</div>
+            </div>
+        </div>
+
+        <div class="add-section">
+            <h3 style="margin-bottom: 15px; color: #333;">➕ Thêm Độ Ẩm Mới</h3>
+            <div class="form-group">
+                <label for="moistInput">Độ ẩm (%):</label>
+                <input 
+                    type="number" 
+                    id="moistInput" 
+                    placeholder="Nhập giá trị độ ẩm" 
+                    min="0" 
+                    max="100"
+                >
+                <button class="btn-primary" onclick="addData()">Thêm</button>
+                <button class="btn-primary" onclick="refreshData()">🔄 Làm mới</button>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>📈 Biểu đồ Độ Ẩm Theo Thời Gian</h2>
+            <div class="chart-controls">
+                <button class="btn-primary active" onclick="switchChartType('line')">📉 Đồ thị đường</button>
+                <button class="btn-primary" onclick="switchChartType('bar')">📊 Biểu đồ cột</button>
+                <button class="btn-primary" onclick="switchChartType('area')">📈 Biểu đồ vùng</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="moistChart"></canvas>
+            </div>
+        </div>
+
+        <div class="data-section">
+            <h2>📋 Danh sách Dữ liệu</h2>
+            <div id="dataContainer">
+                <div class="loading">Đang tải dữ liệu...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        const WS_URL = 'ws://localhost:3000';
+        let moistChart = null;
+        let chartType = 'line';
+        let ws = null;
+
+        // Kết nối WebSocket
+        function connectWebSocket() {
+            ws = new WebSocket(WS_URL);
+
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                showInfo('✅ Kết nối realtime thành công');
+            };
+
+            ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                handleRealtimeUpdate(message);
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                showError('❌ Lỗi kết nối realtime');
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket disconnected');
+                // Thử kết nối lại sau 3 giây
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+
+        // Xử lý realtime updates
+        function handleRealtimeUpdate(message) {
+            const { type, data } = message;
+            
+            switch(type) {
+                case 'data_added':
+                    showSuccess('📥 Dữ liệu mới được thêm!');
+                    loadData();
+                    break;
+                case 'data_updated':
+                    showSuccess('✏️ Dữ liệu được cập nhật!');
+                    loadData();
+                    break;
+                case 'data_deleted':
+                    showSuccess('🗑️ Dữ liệu được xóa!');
+                    loadData();
+                    break;
+            }
+        }
+
+        // Hàm hiển thị thông tin
+
+        // Hàm tải dữ liệu
+        async function loadData() {
+            try {
+                const response = await fetch(`${API_BASE}/data`);
+                const result = await response.json();
+
+                if (result.success) {
+                    displayData(result.data);
+                    updateStats(result.data);
+                    updateChart(result.data);
+                } else {
+                    showError('Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                showError('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        // Hàm cập nhật biểu đồ
+        function updateChart(data) {
+            const ctx = document.getElementById('moistChart').getContext('2d');
+            
+            // Sắp xếp dữ liệu theo thời gian
+            const sortedData = [...data].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            
+            const labels = sortedData.map(item => {
+                const date = new Date(item.created_at);
+                return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            });
+            
+            const moistValues = sortedData.map(item => item.moist);
+
+            if (moistChart) {
+                moistChart.destroy();
+            }
+
+            const chartConfig = {
+                line: {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Độ Ẩm (%)',
+                            data: moistValues,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.4,
+                            pointBackgroundColor: '#667eea',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        }]
+                    }
+                },
+                bar: {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Độ Ẩm (%)',
+                            data: moistValues,
+                            backgroundColor: '#667eea',
+                            borderColor: '#5568d3',
+                            borderWidth: 1
+                        }]
+                    }
+                },
+                area: {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Độ Ẩm (%)',
+                            data: moistValues,
+                            borderColor: '#764ba2',
+                            backgroundColor: 'rgba(118, 75, 162, 0.3)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#764ba2',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        }]
+                    }
+                }
+            };
+
+            const config = chartConfig[chartType] || chartConfig.line;
+            config.options = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: {
+                            color: '#333',
+                            font: { size: 14, weight: 'bold' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: '#667eea',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            color: '#666',
+                            font: { size: 12 }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#666',
+                            font: { size: 12 }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    }
+                }
+            };
+
+            moistChart = new Chart(ctx, config);
+        }
+
+        // Hàm chuyển đổi loại biểu đồ
+        function switchChartType(type) {
+            chartType = type;
+            
+            // Cập nhật nút active
+            document.querySelectorAll('.chart-controls button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Tải lại dữ liệu để cập nhật biểu đồ
+            loadData();
+        }
+
+        // Hàm hiển thị dữ liệu
+        function displayData(data) {
+            const container = document.getElementById('dataContainer');
+
+            if (data.length === 0) {
+                container.innerHTML = '<div class="empty-message">Chưa có dữ liệu. Hãy thêm một bản ghi mới!</div>';
+                return;
+            }
+
+            let html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Độ Ẩm (%)</th>
+                            <th>Thời Gian Tạo</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            data.forEach(item => {
+                const createdAt = new Date(item.created_at).toLocaleString('vi-VN');
+                html += `
+                    <tr>
+                        <td><strong>${item.id}</strong></td>
+                        <td><strong>${item.moist}%</strong></td>
+                        <td>${createdAt}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-warning" onclick="editData(${item.id})">✏️ Sửa</button>
+                                <button class="btn-danger" onclick="deleteData(${item.id})">🗑️ Xóa</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // Hàm cập nhật thống kê
+        function updateStats(data) {
+            const totalRecords = data.length;
+            const moistValues = data.map(item => item.moist);
+            const avgMoist = totalRecords > 0 ? (moistValues.reduce((a, b) => a + b, 0) / totalRecords).toFixed(1) : 0;
+            const maxMoist = totalRecords > 0 ? Math.max(...moistValues) : 0;
+            const minMoist = totalRecords > 0 ? Math.min(...moistValues) : 0;
+
+            document.getElementById('totalRecords').textContent = totalRecords;
+            document.getElementById('avgMoist').textContent = avgMoist + '%';
+            document.getElementById('maxMoist').textContent = maxMoist + '%';
+            document.getElementById('minMoist').textContent = minMoist + '%';
+        }
+
+        // Hàm thêm dữ liệu
+        async function addData() {
+            const moistInput = document.getElementById('moistInput');
+            const moist = moistInput.value;
+
+            if (!moist || moist < 0 || moist > 100) {
+                showError('Vui lòng nhập giá trị độ ẩm hợp lệ (0-100)');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/data`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ moist: parseInt(moist) })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('Thêm dữ liệu thành công!');
+                    moistInput.value = '';
+                    loadData();
+                } else {
+                    showError('Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                showError('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        // Hàm chỉnh sửa dữ liệu
+        async function editData(id) {
+            const newMoist = prompt('Nhập giá trị độ ẩm mới (0-100):');
+
+            if (newMoist === null) return;
+
+            if (!newMoist || newMoist < 0 || newMoist > 100) {
+                showError('Vui lòng nhập giá trị độ ẩm hợp lệ (0-100)');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/data/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ moist: parseInt(newMoist) })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('Cập nhật dữ liệu thành công!');
+                    loadData();
+                } else {
+                    showError('Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                showError('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        // Hàm xóa dữ liệu
+        async function deleteData(id) {
+            if (!confirm('Bạn chắc chắn muốn xóa bản ghi này?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/data/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('Xóa dữ liệu thành công!');
+                    loadData();
+                } else {
+                    showError('Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                showError('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        // Hàm làm mới dữ liệu
+        function refreshData() {
+            loadData();
+        }
+
+        // Hàm hiển thị lỗi
+        function showError(message) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="error">❌ ${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // Hàm hiển thị thành công
+        function showSuccess(message) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="success">✅ ${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // Hàm hiển thị thông tin
+        function showInfo(message) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="success">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // Tải dữ liệu khi trang vừa load
+        window.addEventListener('load', () => {
+            loadData();
+            connectWebSocket();
+        });
+
+        // Tải lại dữ liệu mỗi 10 giây (backup nếu WebSocket bị mất)
+        setInterval(loadData, 10000);
+
+        // Cho phép nhấn Enter để thêm dữ liệu
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('moistInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addData();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
